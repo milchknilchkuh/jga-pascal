@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4efe5">
+  <meta name="description" content="Pascals JGA-Mission: Seine Crew hilft ihm, Belli wiederzufinden.">
+  <title>Pascals JGA – Crew Tour</title>
+  <link rel="icon" type="image/png" href="img/pascal-head.png">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/config.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#start" aria-label="Zur Übersicht">
+      <img class="brand-mark" src="img/pascal-head.png" alt="">
+      <span>CREW TOUR <span class="brand-light">· JGA EDITION</span></span>
+    </a>
+    <button class="identity-button" id="identityButton" type="button" hidden>
+      <span class="avatar" id="identityAvatar" aria-hidden="true">?</span>
+      <span id="identityName">Name wählen</span>
+      <span aria-hidden="true">⌄</span>
+    </button>
+  </header>
+
+  <main class="shell" id="start">
+    <section class="welcome" id="welcomeView" aria-labelledby="welcomeTitle">
+      <div class="welcome-copy">
+        <p class="eyebrow"><span class="eyebrow-dot"></span> Pascals Junggesellenabschied</p>
+        <h1 id="welcomeTitle">Pascal feiert.<br>Die Crew <em>liefert.</em></h1>
+        <p class="intro">Bene, Johannes, Manuel, Nikolai und Tobias: Pascal ist der Bräutigam, ihr seid seine Crew. Wählt euren Namen und macht diesen JGA gemeinsam legendär.</p>
+        <form id="participantForm" class="join-form">
+          <label for="participantSelect">Wer ist am Start?</label>
+          <div class="select-row">
+            <select id="participantSelect" required>
+              <option value="">Crew-Mitglied auswählen</option>
+            </select>
+            <button class="button button-primary" type="submit">Mission starten <span aria-hidden="true">→</span></button>
+          </div>
+          <p class="form-note">Kein Login, kein Stress – euer Fortschritt bleibt auf diesem Gerät.</p>
+        </form>
+      </div>
+      <picture class="welcome-photo" aria-hidden="true">
+        <source media="(max-width: 720px)" srcset="img/pascal-head.png">
+        <img src="img/alle.jpg" alt="" fetchpriority="high">
+      </picture>
+    </section>
+
+    <section class="dashboard" id="dashboardView" hidden aria-labelledby="dashboardTitle">
+      <div class="dashboard-heading">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-dot"></span> Die Crew-Tour läuft</p>
+          <h1 id="dashboardTitle">Bereit, <em id="greetingName">Crew</em>?</h1>
+          <p class="intro">Folgt Pascals Spur und helft ihm, Belli zu finden. Euer nächster Schritt erscheint, sobald ihr so weit seid.</p>
+        </div>
+      </div>
+      <div class="station-section-heading">
+        <h2>Dein nächster Schritt</h2>
+      </div>
+      <ol class="station-list" id="stationList"></ol>
+      <button class="reset-button" id="resetButton" type="button">Mission auf diesem Gerät zurücksetzen</button>
+    </section>
+  </main>
+
+  <dialog class="station-dialog" id="stationDialog" aria-labelledby="dialogTitle">
+    <div class="dialog-top"><span class="dialog-kicker" id="dialogKicker">STATION 01</span><button class="icon-button" id="closeDialog" type="button" aria-label="Schließen">×</button></div>
+    <h2 id="dialogTitle">Station</h2>
+    <p class="dialog-description" id="dialogDescription"></p>
+    <section class="puzzle-story" id="puzzleStory" hidden aria-label="Einstiegs-Story">
+      <span class="story-label">DIE MISSION BEGINNT</span>
+      <p>Pascal wollte seinen JGA mit seiner Crew feiern – doch seine Belli ist spurlos verschwunden! Zum Glück ist ein gemeinsames Foto zurückgeblieben, allerdings in 48 Teile zerlegt. Setzt es zusammen und helft Pascal, seine Belli wiederzufinden. Eure Suche beginnt jetzt!</p>
+    </section>
+    <section class="puzzle-story" id="crewStory" hidden aria-label="Die Crew wird zusammengerufen">
+      <span class="story-label">DIE CREW WIRD GERUFEN</span>
+      <p>Pascal merkt schnell: Alleine wird er seine Belli nicht finden. Er muss seine Crew zusammentrommeln! Bene, Johannes, Manuel, Nikolai und Tobias machen sich mit ihm auf die Suche. Ab jetzt folgt ihr jeder Spur gemeinsam.</p>
+    </section>
+    <section class="crew-challenge" id="crewChallenge" hidden aria-label="Buchstaben-Rätsel der Crew">
+      <div class="letter-card">
+        <strong id="participantLetters">--</strong>
+      </div>
+      <form class="answer-form" id="answerForm">
+        <label for="answerInput">Welches Wort ergeben eure Buchstaben?</label>
+        <div class="answer-row">
+          <input id="answerInput" name="answer" type="text" autocomplete="off" required placeholder="Lösungswort eingeben">
+          <button class="button button-primary" type="submit">Prüfen <span aria-hidden="true">→</span></button>
+        </div>
+        <p class="answer-feedback" id="answerFeedback" aria-live="polite"></p>
+      </form>
+    </section>
+    <section class="sliding-puzzle" id="slidingPuzzle" hidden aria-label="Bilder-Schiebepuzzle">
+      <div class="puzzle-instructions"><strong>Setzt das Bild zusammen.</strong><span>Tippt auf ein Feld direkt neben der Lücke, um es hineinzuschieben.</span></div>
+      <div class="puzzle-meta"><span id="moveCount">0 Züge</span><button class="shuffle-button" id="shuffleButton" type="button">Neu mischen</button></div>
+      <div class="sliding-board" id="slidingBoard" role="group" aria-label="7 mal 7 Schiebepuzzle"></div>
+      <p class="puzzle-feedback" id="puzzleFeedback" aria-live="polite"></p>
+    </section>
+    <div class="puzzle-placeholder" id="genericPuzzle"><span class="placeholder-icon" aria-hidden="true">✳</span><div><strong>Aufgabe folgt</strong><p>Der Rätsel-Platzhalter für diesen Stopp kommt später hier rein.</p></div></div>
+    <section class="puzzle-story puzzle-after" id="puzzleAfter" hidden aria-label="Text nach dem Rätsel">
+      <span class="story-label">GESCHAFFT!</span>
+      <p>Das Bild ist wieder vollständig zusammengesetzt – doch von Belli fehlt weiterhin jede Spur. Ihr betrachtet das Bild, rätselt über seine Bedeutung und fragt euch, wie es euch bei der Suche nach Belli weiterhelfen soll. Doch je länger ihr darüber nachdenkt, desto klarer wird: Es hat überhaupt nichts damit zu tun.</p>
+      <p>Ratlos und zunehmend verzweifelt blickt ihr euch um. Plötzlich blitzt etwas im Augenwinkel auf. Was war das? Ihr dreht euch um und entdeckt eine Karte, die zuvor nicht da gewesen zu sein scheint.</p>
+      <p>Wo kommt sie her? Und vor allem: Was hat sie mit Belli zu tun?</p>
+      <p>Ihr nehmt die Karte genauer unter die Lupe und versucht, ihr Geheimnis zu lüften.</p>
+    </section>
+    <div class="dialog-actions"><button class="button button-primary" id="completeButton" type="button">Stopp abhaken <span aria-hidden="true">→</span></button></div>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <footer class="site-footer"><span>FÜR EINEN BESONDEREN TAG GEMACHT</span><span>✳</span></footer>
+</body>
+</html>
