@@ -75,9 +75,13 @@
       <span class="story-label">DIE CREW WIRD GERUFEN</span>
       <p>Pascal merkt schnell: Alleine wird er seine Belli nicht finden. Er muss seine Crew zusammentrommeln! Bene, Johannes, Manuel, Nikolai und Tobias machen sich mit ihm auf die Suche. Ab jetzt folgt ihr jeder Spur gemeinsam.</p>
     </section>
+    <section class="puzzle-story" id="crewRiddleStory" hidden aria-label="Die geheimnisvollen Buchstaben">
+      <span class="story-label">EINE NEUE SPUR</span>
+      <p>Kaum ist die Crew vollständig, tauchen plötzlich geheimnisvolle Zeichen auf – und zwar gleich zwei bei jedem von euch. Zufall? Wohl kaum. Allein betrachtet sind sie ungefähr so hilfreich wie ein Pascal ohne Belli. Aber vielleicht steckt im Chaos ja doch ein Plan. Was das Ganze soll? Findet es heraus!</p>
+    </section>
     <section class="crew-challenge" id="crewChallenge" hidden aria-label="Buchstaben-Rätsel der Crew">
       <div class="letter-card">
-        <strong id="participantLetters">--</strong>
+        <div class="letter-pair" id="participantLetters" role="group" aria-label="Deine persönlichen Buchstaben"></div>
       </div>
       <form class="answer-form" id="answerForm">
         <label for="answerInput">Welches Wort ergeben eure Buchstaben?</label>
@@ -87,6 +91,10 @@
         </div>
         <p class="answer-feedback" id="answerFeedback" aria-live="polite"></p>
       </form>
+    </section>
+    <section class="puzzle-story puzzle-after" id="secondPuzzleAfter" hidden aria-label="Hinweis nach dem Buchstaben-Rätsel">
+      <span class="story-label">DIE SPUR GEHT WEITER</span>
+      <p>Kühlschrank – was hat das zu bedeuten? Vielleicht solltet ihr dort mal nachschauen?</p>
     </section>
     <section class="sliding-puzzle" id="slidingPuzzle" hidden aria-label="Bilder-Schiebepuzzle">
       <div class="puzzle-instructions"><strong>Setzt das Bild zusammen.</strong><span>Tippt auf ein Feld direkt neben der Lücke, um es hineinzuschieben.</span></div>

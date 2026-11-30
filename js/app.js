@@ -86,16 +86,26 @@
     document.querySelector("#dialogDescription").textContent = station.description;
     const isDone = completed.includes(index);
     const hasPuzzle = index === 0;
-    const hasCrewLink = index === 1;
+    const hasSecondPuzzle = index === 1;
     document.querySelector("#puzzleStory").hidden = !hasPuzzle;
-    document.querySelector("#crewStory").hidden = !hasCrewLink;
-    document.querySelector("#crewChallenge").hidden = !hasCrewLink;
+    document.querySelector("#crewStory").hidden = !hasSecondPuzzle;
+    document.querySelector("#crewRiddleStory").hidden = !hasSecondPuzzle;
+    document.querySelector("#crewChallenge").hidden = !hasSecondPuzzle;
+    document.querySelector("#secondPuzzleAfter").hidden = !hasSecondPuzzle || !secondPuzzleSolved;
     document.querySelector("#slidingPuzzle").hidden = !hasPuzzle;
-    document.querySelector("#genericPuzzle").hidden = hasPuzzle || hasCrewLink;
+    document.querySelector("#genericPuzzle").hidden = hasPuzzle || hasSecondPuzzle;
     document.querySelector("#puzzleAfter").hidden = true;
     dialog.classList.toggle("puzzle-open", hasPuzzle);
-    if (hasCrewLink) {
-      document.querySelector("#participantLetters").textContent = config.participantLetters[readParticipant()] || "--";
+    if (hasSecondPuzzle) {
+      const pair = config.participantLetters[readParticipant()] || "--";
+      const letterDisplay = document.querySelector("#participantLetters");
+      letterDisplay.replaceChildren(...Array.from(pair, (letter, index) => {
+        const tile = document.createElement("span");
+        tile.className = `letter-tile letter-tile-${index + 1}`;
+        tile.textContent = letter;
+        return tile;
+      }));
+      letterDisplay.setAttribute("aria-label", `Deine persönlichen Buchstaben: ${Array.from(pair).join(" und ")}`);
       document.querySelector("#answerInput").value = "";
       document.querySelector("#answerFeedback").textContent = completed.includes(1) ? "Richtig! Zusammen ergeben eure Buchstaben „Kühlschrank“." : "";
       document.querySelector("#answerFeedback").classList.remove("is-error");
@@ -107,7 +117,7 @@
       shufflePuzzle();
     }
     updatePuzzleUi();
-    completeButton.disabled = isDone || (hasPuzzle && !isPuzzleSolved()) || (hasCrewLink && !secondPuzzleSolved);
+    completeButton.disabled = isDone || (hasPuzzle && !isPuzzleSolved()) || (hasSecondPuzzle && !secondPuzzleSolved);
     completeButton.textContent = isDone ? "Schon abgehakt ✓" : hasPuzzle ? "Rätsel abschließen →" : "Stopp abhaken →";
     dialog.showModal();
   }
@@ -225,6 +235,7 @@
     secondPuzzleSolved = true;
     feedback.textContent = "Richtig! Zusammen ergeben eure Buchstaben „Kühlschrank“.";
     feedback.classList.remove("is-error");
+    document.querySelector("#secondPuzzleAfter").hidden = false;
     completeButton.disabled = false;
     completeButton.textContent = "Stopp abhaken →";
   });
@@ -262,6 +273,7 @@
       secondPuzzleSolved = true;
       document.querySelector("#answerFeedback").textContent = "Richtig! Zusammen ergeben eure Buchstaben „Kühlschrank“.";
       document.querySelector("#answerFeedback").classList.remove("is-error");
+      document.querySelector("#secondPuzzleAfter").hidden = false;
     }
     if (!completed.includes(stationIndex)) completed.push(stationIndex);
     save(keys.completed, JSON.stringify(completed));
