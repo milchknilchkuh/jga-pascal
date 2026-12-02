@@ -106,6 +106,21 @@
         <p class="answer-feedback" id="destinationFeedback" aria-live="polite"></p>
       </form>
     </section>
+    <section class="surveyor-challenge" id="surveyorChallenge" hidden aria-label="Das Gedicht des Vermessers">
+      <div class="surveyor-poem">
+        <p>Wo Züge kommen und Züge gehen,<br>könnt ihr das erste Zeitmaß sehen.<br>Dort setzt den ersten Mittelpunkt,<br>die Kreise führen euch zum Fund.</p>
+        <p>Doch nehmt nicht Maß nach Augenmaß,<br>die Eichsteine geben euch das Maß.<br>Um sechzehn Zehntel, so soll es sein,<br>soll der zweite Kreis nun größer sein.</p>
+        <p>Am Dom, wo hoch das Kreuz erstrahlt,<br>wird nun der zweite Kreis gemalt.<br>Mit richtig Maß und ruhiger Hand,<br>weist euch der Schnitt das nächste Land.</p>
+      </div>
+      <form class="answer-form" id="surveyorForm">
+        <label for="surveyorInput">Welchen Ort zeigen die Kreise?</label>
+        <div class="answer-row">
+          <input id="surveyorInput" name="surveyor-answer" type="text" autocomplete="off" required placeholder="Nächsten Ort eingeben">
+          <button class="button button-primary" type="submit">Prüfen <span aria-hidden="true">→</span></button>
+        </div>
+        <p class="answer-feedback" id="surveyorFeedback" aria-live="polite"></p>
+      </form>
+    </section>
     <section class="sliding-puzzle" id="slidingPuzzle" hidden aria-label="Bilder-Schiebepuzzle">
       <div class="puzzle-instructions"><strong>Setzt das Bild zusammen.</strong><span>Tippt auf ein Feld direkt neben der Lücke, um es hineinzuschieben.</span></div>
       <div class="puzzle-meta"><span id="moveCount">0 Züge</span><button class="shuffle-button" id="shuffleButton" type="button">Neu mischen</button></div>

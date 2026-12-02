@@ -13,7 +13,7 @@ window.JGA_CONFIG = {
     { title: "Sammeln & Anstoßen", subtitle: "Pascal-Puzzle · Alle zusammen", description: "Der JGA beginnt! Lest zuerst die Einstiegs-Story und setzt dann Pascals Bild gemeinsam zusammen." },
     { title: "Die erste Fährte", subtitle: "Augen auf, Jungs", description: "Folgt der Spur zur nächsten Station. Redet miteinander, kombiniert eure Ideen und bleibt als Crew zusammen." },
     { title: "Wo fangen wir an?", subtitle: "Ab nach draußen", description: "Der Kühlschrank ist nun offen – doch was habt ihr darin gefunden? Vielleicht lohnt sich ein Blick auf die Karte. Gebt den nächsten Zielort ein, um Pascals Suche fortzusetzen." },
-    { title: "Auf die Freundschaft", subtitle: "Geschichten, die bleiben", description: "Ein Zwischenstopp für gute Erinnerungen und die nächste Herausforderung. Der Bräutigam zählt auf euch!" },
+    { title: "Das Geheimnis des Vermessers", subtitle: "Ein Geheimnis nimmt seinen Lauf", description: "Der Fastnachtsbrunnen birgt mehr als närrische Figuren und Geschichten. Einer alten Überlieferung zufolge soll ein Mainzer Vermesser hier einst ein Geheimnis hinterlassen haben. Statt einer Wegbeschreibung fand man nur rätselhafte Verse und ein seltsames Bündel aus Seil, Steinen, Pin und Stift. Angeblich lässt sich damit der verborgene Ort bestimmen. Ob ihr das Geheimnis lüften könnt? Versammelt eure Köpfe, denn jeder Hinweis zählt!" },
     { title: "Finale mit der Crew", subtitle: "Der Tag gehört euch", description: "Die letzte Station ist erreicht. Bringt den JGA gemeinsam zu einem würdigen Abschluss!" }
   ]
 };

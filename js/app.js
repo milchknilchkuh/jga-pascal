@@ -17,6 +17,7 @@
   let completed = readCompleted();
   let secondPuzzleSolved = completed.includes(1);
   let destinationPuzzleSolved = completed.includes(2);
+  let surveyorPuzzleSolved = completed.includes(3);
 
   function readCompleted() {
     try {
@@ -90,16 +91,19 @@
     const hasPuzzle = index === 0;
     const hasSecondPuzzle = index === 1;
     const hasDestinationPuzzle = index === 2;
+    const hasSurveyorPuzzle = index === 3;
     document.querySelector("#puzzleStory").hidden = !hasPuzzle;
     document.querySelector("#crewStory").hidden = !hasSecondPuzzle;
     document.querySelector("#crewRiddleStory").hidden = !hasSecondPuzzle;
     document.querySelector("#crewChallenge").hidden = !hasSecondPuzzle;
     document.querySelector("#secondPuzzleAfter").hidden = !hasSecondPuzzle || !secondPuzzleSolved;
     document.querySelector("#destinationChallenge").hidden = !hasDestinationPuzzle;
+    document.querySelector("#surveyorChallenge").hidden = !hasSurveyorPuzzle;
     document.querySelector("#slidingPuzzle").hidden = !hasPuzzle;
-    document.querySelector("#genericPuzzle").hidden = hasPuzzle || hasSecondPuzzle || hasDestinationPuzzle;
+    document.querySelector("#genericPuzzle").hidden = hasPuzzle || hasSecondPuzzle || hasDestinationPuzzle || hasSurveyorPuzzle;
     document.querySelector("#puzzleAfter").hidden = true;
     dialog.classList.toggle("puzzle-open", hasPuzzle);
+    dialog.classList.toggle("surveyor-open", hasSurveyorPuzzle);
     if (hasSecondPuzzle) {
       const pair = config.participantLetters[readParticipant()] || "--";
       const letterDisplay = document.querySelector("#participantLetters");
@@ -119,6 +123,11 @@
       document.querySelector("#destinationFeedback").textContent = destinationPuzzleSolved ? "Richtig! Auf zum Fastnachtsbrunnen." : "";
       document.querySelector("#destinationFeedback").classList.remove("is-error");
     }
+    if (hasSurveyorPuzzle) {
+      document.querySelector("#surveyorInput").value = "";
+      document.querySelector("#surveyorFeedback").textContent = surveyorPuzzleSolved ? "Richtig! Bestätigt die Lösung, um das nächste Rätsel freizuschalten." : "";
+      document.querySelector("#surveyorFeedback").classList.remove("is-error");
+    }
     if (hasPuzzle && isDone) {
       puzzleTiles = Array.from({ length: tileCount }, (_, tile) => tile);
       renderPuzzleBoard();
@@ -126,7 +135,7 @@
       shufflePuzzle();
     }
     updatePuzzleUi();
-    completeButton.disabled = isDone || (hasPuzzle && !isPuzzleSolved()) || (hasSecondPuzzle && !secondPuzzleSolved) || (hasDestinationPuzzle && !destinationPuzzleSolved);
+    completeButton.disabled = isDone || (hasPuzzle && !isPuzzleSolved()) || (hasSecondPuzzle && !secondPuzzleSolved) || (hasDestinationPuzzle && !destinationPuzzleSolved) || (hasSurveyorPuzzle && !surveyorPuzzleSolved);
     completeButton.textContent = isDone ? "Schon abgehakt ✓" : hasPuzzle ? "Rätsel abschließen →" : "Stopp abhaken →";
     dialog.showModal();
   }
@@ -263,10 +272,26 @@
     completeButton.disabled = false;
     completeButton.textContent = "Stopp abhaken →";
   });
+  document.querySelector("#surveyorForm").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const answer = document.querySelector("#surveyorInput").value.trim().toLocaleLowerCase("de-DE").replace(/[\s-]+/g, "");
+    const feedback = document.querySelector("#surveyorFeedback");
+    if (!["schule", "willigis", "gymnasium"].includes(answer)) {
+      feedback.textContent = "Das passt noch nicht.";
+      feedback.classList.add("is-error");
+      return;
+    }
+    surveyorPuzzleSolved = true;
+    feedback.textContent = "Richtig! Bestätigt die Lösung, um das nächste Rätsel freizuschalten.";
+    feedback.classList.remove("is-error");
+    completeButton.disabled = false;
+    completeButton.textContent = "Stopp abhaken →";
+  });
   document.querySelector("#completeButton").addEventListener("click", () => {
     if (selectedStation === 0 && !isPuzzleSolved()) return;
     if (selectedStation === 1 && !secondPuzzleSolved) return;
     if (selectedStation === 2 && !destinationPuzzleSolved) return;
+    if (selectedStation === 3 && !surveyorPuzzleSolved) return;
     if (!completed.includes(selectedStation)) completed.push(selectedStation);
     save(keys.completed, JSON.stringify(completed));
     renderStations();
@@ -279,6 +304,7 @@
     puzzleMoves = 0;
     secondPuzzleSolved = false;
     destinationPuzzleSolved = false;
+    surveyorPuzzleSolved = false;
     save(keys.completed, "[]");
     renderStations();
     showToast("Euer Fortschritt wurde zurückgesetzt.");
@@ -305,6 +331,11 @@
       destinationPuzzleSolved = true;
       document.querySelector("#destinationFeedback").textContent = "Richtig! Auf zum Fastnachtsbrunnen.";
       document.querySelector("#destinationFeedback").classList.remove("is-error");
+    }
+    if (stationIndex === 3) {
+      surveyorPuzzleSolved = true;
+      document.querySelector("#surveyorFeedback").textContent = "Richtig! Bestätigt die Lösung, um das nächste Rätsel freizuschalten.";
+      document.querySelector("#surveyorFeedback").classList.remove("is-error");
     }
     if (!completed.includes(stationIndex)) completed.push(stationIndex);
     save(keys.completed, JSON.stringify(completed));
