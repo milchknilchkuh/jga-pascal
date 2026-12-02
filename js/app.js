@@ -18,6 +18,7 @@
   let secondPuzzleSolved = completed.includes(1);
   let destinationPuzzleSolved = completed.includes(2);
   let surveyorPuzzleSolved = completed.includes(3);
+  let willigisPuzzleSolved = completed.includes(4);
 
   function readCompleted() {
     try {
@@ -92,6 +93,7 @@
     const hasSecondPuzzle = index === 1;
     const hasDestinationPuzzle = index === 2;
     const hasSurveyorPuzzle = index === 3;
+    const hasWilligisPuzzle = index === 4;
     document.querySelector("#puzzleStory").hidden = !hasPuzzle;
     document.querySelector("#crewStory").hidden = !hasSecondPuzzle;
     document.querySelector("#crewRiddleStory").hidden = !hasSecondPuzzle;
@@ -99,11 +101,13 @@
     document.querySelector("#secondPuzzleAfter").hidden = !hasSecondPuzzle || !secondPuzzleSolved;
     document.querySelector("#destinationChallenge").hidden = !hasDestinationPuzzle;
     document.querySelector("#surveyorChallenge").hidden = !hasSurveyorPuzzle;
+    document.querySelector("#willigisChallenge").hidden = !hasWilligisPuzzle;
     document.querySelector("#slidingPuzzle").hidden = !hasPuzzle;
-    document.querySelector("#genericPuzzle").hidden = hasPuzzle || hasSecondPuzzle || hasDestinationPuzzle || hasSurveyorPuzzle;
+    document.querySelector("#genericPuzzle").hidden = hasPuzzle || hasSecondPuzzle || hasDestinationPuzzle || hasSurveyorPuzzle || hasWilligisPuzzle;
     document.querySelector("#puzzleAfter").hidden = true;
     dialog.classList.toggle("puzzle-open", hasPuzzle);
     dialog.classList.toggle("surveyor-open", hasSurveyorPuzzle);
+    dialog.classList.toggle("willigis-open", hasWilligisPuzzle);
     if (hasSecondPuzzle) {
       const pair = config.participantLetters[readParticipant()] || "--";
       const letterDisplay = document.querySelector("#participantLetters");
@@ -128,6 +132,11 @@
       document.querySelector("#surveyorFeedback").textContent = surveyorPuzzleSolved ? "Richtig! Bestätigt die Lösung, um das nächste Rätsel freizuschalten." : "";
       document.querySelector("#surveyorFeedback").classList.remove("is-error");
     }
+    if (hasWilligisPuzzle) {
+      document.querySelector("#willigisInput").value = "";
+      document.querySelector("#willigisFeedback").textContent = willigisPuzzleSolved ? "Richtig! Haltet auf dem gesuchten Platz die Augen offen." : "";
+      document.querySelector("#willigisFeedback").classList.remove("is-error");
+    }
     if (hasPuzzle && isDone) {
       puzzleTiles = Array.from({ length: tileCount }, (_, tile) => tile);
       renderPuzzleBoard();
@@ -135,7 +144,7 @@
       shufflePuzzle();
     }
     updatePuzzleUi();
-    completeButton.disabled = isDone || (hasPuzzle && !isPuzzleSolved()) || (hasSecondPuzzle && !secondPuzzleSolved) || (hasDestinationPuzzle && !destinationPuzzleSolved) || (hasSurveyorPuzzle && !surveyorPuzzleSolved);
+    completeButton.disabled = isDone || (hasPuzzle && !isPuzzleSolved()) || (hasSecondPuzzle && !secondPuzzleSolved) || (hasDestinationPuzzle && !destinationPuzzleSolved) || (hasSurveyorPuzzle && !surveyorPuzzleSolved) || (hasWilligisPuzzle && !willigisPuzzleSolved);
     completeButton.textContent = isDone ? "Schon abgehakt ✓" : hasPuzzle ? "Rätsel abschließen →" : "Stopp abhaken →";
     dialog.showModal();
   }
@@ -287,11 +296,27 @@
     completeButton.disabled = false;
     completeButton.textContent = "Stopp abhaken →";
   });
+  document.querySelector("#willigisForm").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const answer = document.querySelector("#willigisInput").value.trim().toLocaleLowerCase("de-DE").replace(/[\s-]+/g, "");
+    const feedback = document.querySelector("#willigisFeedback");
+    if (!["marktplatz", "markt", "domplatz"].includes(answer)) {
+      feedback.textContent = "Das passt noch nicht.";
+      feedback.classList.add("is-error");
+      return;
+    }
+    willigisPuzzleSolved = true;
+    feedback.textContent = "Richtig! Haltet auf dem gesuchten Platz die Augen offen.";
+    feedback.classList.remove("is-error");
+    completeButton.disabled = false;
+    completeButton.textContent = "Stopp abhaken →";
+  });
   document.querySelector("#completeButton").addEventListener("click", () => {
     if (selectedStation === 0 && !isPuzzleSolved()) return;
     if (selectedStation === 1 && !secondPuzzleSolved) return;
     if (selectedStation === 2 && !destinationPuzzleSolved) return;
     if (selectedStation === 3 && !surveyorPuzzleSolved) return;
+    if (selectedStation === 4 && !willigisPuzzleSolved) return;
     if (!completed.includes(selectedStation)) completed.push(selectedStation);
     save(keys.completed, JSON.stringify(completed));
     renderStations();
@@ -305,6 +330,7 @@
     secondPuzzleSolved = false;
     destinationPuzzleSolved = false;
     surveyorPuzzleSolved = false;
+    willigisPuzzleSolved = false;
     save(keys.completed, "[]");
     renderStations();
     showToast("Euer Fortschritt wurde zurückgesetzt.");
@@ -336,6 +362,11 @@
       surveyorPuzzleSolved = true;
       document.querySelector("#surveyorFeedback").textContent = "Richtig! Bestätigt die Lösung, um das nächste Rätsel freizuschalten.";
       document.querySelector("#surveyorFeedback").classList.remove("is-error");
+    }
+    if (stationIndex === 4) {
+      willigisPuzzleSolved = true;
+      document.querySelector("#willigisFeedback").textContent = "Richtig! Haltet auf dem gesuchten Platz die Augen offen.";
+      document.querySelector("#willigisFeedback").classList.remove("is-error");
     }
     if (!completed.includes(stationIndex)) completed.push(stationIndex);
     save(keys.completed, JSON.stringify(completed));

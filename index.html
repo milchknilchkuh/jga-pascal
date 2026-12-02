@@ -121,6 +121,20 @@
         <p class="answer-feedback" id="surveyorFeedback" aria-live="polite"></p>
       </form>
     </section>
+    <section class="willigis-challenge" id="willigisChallenge" hidden aria-label="Bildrätsel zum Willigisplatz">
+      <figure class="willigis-image">
+        <img src="img/willigisplatz.jpg" alt="Der Willigisplatz mit Bäumen, Häusern und Straßenschild">
+        <figcaption>Folgt dem Bild – und haltet die Augen offen.</figcaption>
+      </figure>
+      <form class="answer-form" id="willigisForm">
+        <label for="willigisInput">Wo geht die Suche weiter?</label>
+        <div class="answer-row">
+          <input id="willigisInput" name="willigis-answer" type="text" autocomplete="off" required placeholder="Name des Platzes eingeben">
+          <button class="button button-primary" type="submit">Prüfen <span aria-hidden="true">→</span></button>
+        </div>
+        <p class="answer-feedback" id="willigisFeedback" aria-live="polite"></p>
+      </form>
+    </section>
     <section class="sliding-puzzle" id="slidingPuzzle" hidden aria-label="Bilder-Schiebepuzzle">
       <div class="puzzle-instructions"><strong>Setzt das Bild zusammen.</strong><span>Tippt auf ein Feld direkt neben der Lücke, um es hineinzuschieben.</span></div>
       <div class="puzzle-meta"><span id="moveCount">0 Züge</span><button class="shuffle-button" id="shuffleButton" type="button">Neu mischen</button></div>
