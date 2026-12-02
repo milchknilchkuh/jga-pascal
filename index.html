@@ -96,6 +96,16 @@
       <span class="story-label">DIE SPUR GEHT WEITER</span>
       <p>Kühlschrank – was hat das zu bedeuten? Vielleicht solltet ihr dort mal nachschauen?</p>
     </section>
+    <section class="destination-challenge" id="destinationChallenge" hidden aria-label="Zielort-Rätsel">
+      <form class="answer-form" id="destinationForm">
+        <label for="destinationInput">Welchen Zielort zeigt euch die Karte?</label>
+        <div class="answer-row">
+          <input id="destinationInput" name="destination" type="text" autocomplete="off" required placeholder="Nächsten Zielort eingeben">
+          <button class="button button-primary" type="submit">Prüfen <span aria-hidden="true">→</span></button>
+        </div>
+        <p class="answer-feedback" id="destinationFeedback" aria-live="polite"></p>
+      </form>
+    </section>
     <section class="sliding-puzzle" id="slidingPuzzle" hidden aria-label="Bilder-Schiebepuzzle">
       <div class="puzzle-instructions"><strong>Setzt das Bild zusammen.</strong><span>Tippt auf ein Feld direkt neben der Lücke, um es hineinzuschieben.</span></div>
       <div class="puzzle-meta"><span id="moveCount">0 Züge</span><button class="shuffle-button" id="shuffleButton" type="button">Neu mischen</button></div>

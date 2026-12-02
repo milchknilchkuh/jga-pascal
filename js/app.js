@@ -16,6 +16,7 @@
   let selectedStation = 0;
   let completed = readCompleted();
   let secondPuzzleSolved = completed.includes(1);
+  let destinationPuzzleSolved = completed.includes(2);
 
   function readCompleted() {
     try {
@@ -88,13 +89,15 @@
     const isDone = completed.includes(index);
     const hasPuzzle = index === 0;
     const hasSecondPuzzle = index === 1;
+    const hasDestinationPuzzle = index === 2;
     document.querySelector("#puzzleStory").hidden = !hasPuzzle;
     document.querySelector("#crewStory").hidden = !hasSecondPuzzle;
     document.querySelector("#crewRiddleStory").hidden = !hasSecondPuzzle;
     document.querySelector("#crewChallenge").hidden = !hasSecondPuzzle;
     document.querySelector("#secondPuzzleAfter").hidden = !hasSecondPuzzle || !secondPuzzleSolved;
+    document.querySelector("#destinationChallenge").hidden = !hasDestinationPuzzle;
     document.querySelector("#slidingPuzzle").hidden = !hasPuzzle;
-    document.querySelector("#genericPuzzle").hidden = hasPuzzle || hasSecondPuzzle;
+    document.querySelector("#genericPuzzle").hidden = hasPuzzle || hasSecondPuzzle || hasDestinationPuzzle;
     document.querySelector("#puzzleAfter").hidden = true;
     dialog.classList.toggle("puzzle-open", hasPuzzle);
     if (hasSecondPuzzle) {
@@ -111,6 +114,11 @@
       document.querySelector("#answerFeedback").textContent = completed.includes(1) ? "Richtig! Zusammen ergeben eure Buchstaben „Kühlschrank“." : "";
       document.querySelector("#answerFeedback").classList.remove("is-error");
     }
+    if (hasDestinationPuzzle) {
+      document.querySelector("#destinationInput").value = "";
+      document.querySelector("#destinationFeedback").textContent = destinationPuzzleSolved ? "Richtig! Auf zum Fastnachtsbrunnen." : "";
+      document.querySelector("#destinationFeedback").classList.remove("is-error");
+    }
     if (hasPuzzle && isDone) {
       puzzleTiles = Array.from({ length: tileCount }, (_, tile) => tile);
       renderPuzzleBoard();
@@ -118,7 +126,7 @@
       shufflePuzzle();
     }
     updatePuzzleUi();
-    completeButton.disabled = isDone || (hasPuzzle && !isPuzzleSolved()) || (hasSecondPuzzle && !secondPuzzleSolved);
+    completeButton.disabled = isDone || (hasPuzzle && !isPuzzleSolved()) || (hasSecondPuzzle && !secondPuzzleSolved) || (hasDestinationPuzzle && !destinationPuzzleSolved);
     completeButton.textContent = isDone ? "Schon abgehakt ✓" : hasPuzzle ? "Rätsel abschließen →" : "Stopp abhaken →";
     dialog.showModal();
   }
@@ -240,9 +248,25 @@
     completeButton.disabled = false;
     completeButton.textContent = "Stopp abhaken →";
   });
+  document.querySelector("#destinationForm").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const answer = document.querySelector("#destinationInput").value.trim().toLocaleLowerCase("de-DE").replace(/[\s-]+/g, "");
+    const feedback = document.querySelector("#destinationFeedback");
+    if (answer !== "fastnachtsbrunnen") {
+      feedback.textContent = "Das passt noch nicht.";
+      feedback.classList.add("is-error");
+      return;
+    }
+    destinationPuzzleSolved = true;
+    feedback.textContent = "Richtig! Auf zum Fastnachtsbrunnen.";
+    feedback.classList.remove("is-error");
+    completeButton.disabled = false;
+    completeButton.textContent = "Stopp abhaken →";
+  });
   document.querySelector("#completeButton").addEventListener("click", () => {
     if (selectedStation === 0 && !isPuzzleSolved()) return;
     if (selectedStation === 1 && !secondPuzzleSolved) return;
+    if (selectedStation === 2 && !destinationPuzzleSolved) return;
     if (!completed.includes(selectedStation)) completed.push(selectedStation);
     save(keys.completed, JSON.stringify(completed));
     renderStations();
@@ -254,6 +278,7 @@
     puzzleTiles = null;
     puzzleMoves = 0;
     secondPuzzleSolved = false;
+    destinationPuzzleSolved = false;
     save(keys.completed, "[]");
     renderStations();
     showToast("Euer Fortschritt wurde zurückgesetzt.");
@@ -275,6 +300,11 @@
       document.querySelector("#answerFeedback").textContent = "Richtig! Zusammen ergeben eure Buchstaben „Kühlschrank“.";
       document.querySelector("#answerFeedback").classList.remove("is-error");
       document.querySelector("#secondPuzzleAfter").hidden = false;
+    }
+    if (stationIndex === 2) {
+      destinationPuzzleSolved = true;
+      document.querySelector("#destinationFeedback").textContent = "Richtig! Auf zum Fastnachtsbrunnen.";
+      document.querySelector("#destinationFeedback").classList.remove("is-error");
     }
     if (!completed.includes(stationIndex)) completed.push(stationIndex);
     save(keys.completed, JSON.stringify(completed));
