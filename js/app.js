@@ -19,6 +19,8 @@
   let destinationPuzzleSolved = completed.includes(2);
   let surveyorPuzzleSolved = completed.includes(3);
   let willigisPuzzleSolved = completed.includes(4);
+  let lastCodeSolved = completed.includes(5);
+  let iceRiddleSolved = completed.includes(5);
 
   function readCompleted() {
     try {
@@ -70,6 +72,55 @@
     });
   }
 
+  function renderAudioClue() {
+    const container = document.querySelector("#audioClues");
+    const participant = readParticipant();
+    const audioPath = config.participantAudio[participant];
+    container.replaceChildren();
+    if (!audioPath) return;
+
+    const clue = document.createElement("div");
+    clue.className = "audio-clue";
+    const label = document.createElement("p");
+    label.className = "audio-clue-label";
+    label.textContent = "Dein Tonhinweis";
+    const audio = document.createElement("audio");
+    audio.preload = "none";
+    const source = document.createElement("source");
+    source.src = audioPath;
+    source.type = "audio/wav";
+    audio.append(source, "Dein Browser kann diese Audiodatei nicht abspielen.");
+    const playButton = document.createElement("button");
+    playButton.className = "audio-play-button";
+    playButton.type = "button";
+    playButton.textContent = "Abspielen";
+    playButton.setAttribute("aria-label", `Tonhinweis von ${participant} abspielen`);
+    playButton.addEventListener("click", () => {
+      if (audio.paused) {
+        if (audio.ended) audio.currentTime = 0;
+        audio.play().catch(() => {
+          playButton.textContent = "Erneut versuchen";
+        });
+      } else {
+        audio.pause();
+      }
+    });
+    audio.addEventListener("play", () => {
+      playButton.textContent = "Pause";
+      playButton.setAttribute("aria-label", `Tonhinweis von ${participant} pausieren`);
+    });
+    audio.addEventListener("pause", () => {
+      playButton.textContent = "Weiter abspielen";
+      playButton.setAttribute("aria-label", `Tonhinweis von ${participant} weiter abspielen`);
+    });
+    audio.addEventListener("ended", () => {
+      playButton.textContent = "Erneut abspielen";
+      playButton.setAttribute("aria-label", `Tonhinweis von ${participant} erneut abspielen`);
+    });
+    clue.append(label, playButton, audio);
+    container.append(clue);
+  }
+
   function enter(name) {
     if (!config.participants.includes(name)) return;
     save(keys.participant, name);
@@ -94,6 +145,7 @@
     const hasDestinationPuzzle = index === 2;
     const hasSurveyorPuzzle = index === 3;
     const hasWilligisPuzzle = index === 4;
+    const hasLastRiddle = index === 5;
     document.querySelector("#puzzleStory").hidden = !hasPuzzle;
     document.querySelector("#crewStory").hidden = !hasSecondPuzzle;
     document.querySelector("#crewRiddleStory").hidden = !hasSecondPuzzle;
@@ -102,12 +154,14 @@
     document.querySelector("#destinationChallenge").hidden = !hasDestinationPuzzle;
     document.querySelector("#surveyorChallenge").hidden = !hasSurveyorPuzzle;
     document.querySelector("#willigisChallenge").hidden = !hasWilligisPuzzle;
+    document.querySelector("#lastRiddle").hidden = !hasLastRiddle;
     document.querySelector("#slidingPuzzle").hidden = !hasPuzzle;
-    document.querySelector("#genericPuzzle").hidden = hasPuzzle || hasSecondPuzzle || hasDestinationPuzzle || hasSurveyorPuzzle || hasWilligisPuzzle;
+    document.querySelector("#genericPuzzle").hidden = hasPuzzle || hasSecondPuzzle || hasDestinationPuzzle || hasSurveyorPuzzle || hasWilligisPuzzle || hasLastRiddle;
     document.querySelector("#puzzleAfter").hidden = true;
     dialog.classList.toggle("puzzle-open", hasPuzzle);
     dialog.classList.toggle("surveyor-open", hasSurveyorPuzzle);
     dialog.classList.toggle("willigis-open", hasWilligisPuzzle);
+    dialog.classList.toggle("last-riddle-open", hasLastRiddle);
     if (hasSecondPuzzle) {
       const pair = config.participantLetters[readParticipant()] || "--";
       const letterDisplay = document.querySelector("#participantLetters");
@@ -137,6 +191,18 @@
       document.querySelector("#willigisFeedback").textContent = willigisPuzzleSolved ? "Richtig! Haltet auf dem gesuchten Platz die Augen offen." : "";
       document.querySelector("#willigisFeedback").classList.remove("is-error");
     }
+    if (hasLastRiddle) {
+      renderAudioClue();
+      document.querySelector("#nikolaiInstructions").hidden = readParticipant() !== "Nikolai";
+      document.querySelector("#lastCodeInput").value = "";
+      document.querySelector("#iceInput").value = "";
+      document.querySelector("#lastCodeFeedback").textContent = lastCodeSolved ? "Richtig! Die Reihenfolge stimmt." : "";
+      document.querySelector("#iceFeedback").textContent = iceRiddleSolved ? "Richtig!" : "";
+      document.querySelector("#lastCodeFeedback").classList.remove("is-error");
+      document.querySelector("#iceFeedback").classList.remove("is-error");
+      document.querySelector("#miniRiddle").hidden = !lastCodeSolved;
+      document.querySelector("#lastOutro").hidden = !iceRiddleSolved;
+    }
     if (hasPuzzle && isDone) {
       puzzleTiles = Array.from({ length: tileCount }, (_, tile) => tile);
       renderPuzzleBoard();
@@ -144,8 +210,8 @@
       shufflePuzzle();
     }
     updatePuzzleUi();
-    completeButton.disabled = isDone || (hasPuzzle && !isPuzzleSolved()) || (hasSecondPuzzle && !secondPuzzleSolved) || (hasDestinationPuzzle && !destinationPuzzleSolved) || (hasSurveyorPuzzle && !surveyorPuzzleSolved) || (hasWilligisPuzzle && !willigisPuzzleSolved);
-    completeButton.textContent = isDone ? "Schon abgehakt ✓" : hasPuzzle ? "Rätsel abschließen →" : "Stopp abhaken →";
+    completeButton.disabled = isDone || (hasPuzzle && !isPuzzleSolved()) || (hasSecondPuzzle && !secondPuzzleSolved) || (hasDestinationPuzzle && !destinationPuzzleSolved) || (hasSurveyorPuzzle && !surveyorPuzzleSolved) || (hasWilligisPuzzle && !willigisPuzzleSolved) || (hasLastRiddle && !iceRiddleSolved);
+    completeButton.textContent = isDone ? "Schon abgehakt ✓" : hasLastRiddle ? "JGA abschließen →" : hasPuzzle ? "Rätsel abschließen →" : "Stopp abhaken →";
     dialog.showModal();
   }
 
@@ -311,12 +377,43 @@
     completeButton.disabled = false;
     completeButton.textContent = "Stopp abhaken →";
   });
+  document.querySelector("#lastCodeForm").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const answer = document.querySelector("#lastCodeInput").value.trim().toLocaleUpperCase("de-DE").replace(/\s+/g, "");
+    const feedback = document.querySelector("#lastCodeFeedback");
+    if (!["DABC", "4123"].includes(answer)) {
+      feedback.textContent = "Das passt noch nicht.";
+      feedback.classList.add("is-error");
+      return;
+    }
+    lastCodeSolved = true;
+    feedback.textContent = "Richtig! Die Reihenfolge stimmt.";
+    feedback.classList.remove("is-error");
+    document.querySelector("#miniRiddle").hidden = false;
+  });
+  document.querySelector("#iceForm").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const answer = document.querySelector("#iceInput").value.trim().toLocaleLowerCase("de-DE").replace(/\s+/g, "");
+    const feedback = document.querySelector("#iceFeedback");
+    if (answer !== "eisgrub") {
+      feedback.textContent = "Das passt noch nicht.";
+      feedback.classList.add("is-error");
+      return;
+    }
+    iceRiddleSolved = true;
+    feedback.textContent = "Richtig!";
+    feedback.classList.remove("is-error");
+    document.querySelector("#lastOutro").hidden = false;
+    completeButton.disabled = false;
+    completeButton.textContent = "JGA abschließen →";
+  });
   document.querySelector("#completeButton").addEventListener("click", () => {
     if (selectedStation === 0 && !isPuzzleSolved()) return;
     if (selectedStation === 1 && !secondPuzzleSolved) return;
     if (selectedStation === 2 && !destinationPuzzleSolved) return;
     if (selectedStation === 3 && !surveyorPuzzleSolved) return;
     if (selectedStation === 4 && !willigisPuzzleSolved) return;
+    if (selectedStation === 5 && !iceRiddleSolved) return;
     if (!completed.includes(selectedStation)) completed.push(selectedStation);
     save(keys.completed, JSON.stringify(completed));
     renderStations();
@@ -331,6 +428,8 @@
     destinationPuzzleSolved = false;
     surveyorPuzzleSolved = false;
     willigisPuzzleSolved = false;
+    lastCodeSolved = false;
+    iceRiddleSolved = false;
     save(keys.completed, "[]");
     renderStations();
     showToast("Euer Fortschritt wurde zurückgesetzt.");
@@ -367,6 +466,14 @@
       willigisPuzzleSolved = true;
       document.querySelector("#willigisFeedback").textContent = "Richtig! Haltet auf dem gesuchten Platz die Augen offen.";
       document.querySelector("#willigisFeedback").classList.remove("is-error");
+    }
+    if (stationIndex === 5) {
+      lastCodeSolved = true;
+      iceRiddleSolved = true;
+      document.querySelector("#lastCodeFeedback").textContent = "Richtig! Die Reihenfolge stimmt.";
+      document.querySelector("#iceFeedback").textContent = "Richtig!";
+      document.querySelector("#miniRiddle").hidden = false;
+      document.querySelector("#lastOutro").hidden = false;
     }
     if (!completed.includes(stationIndex)) completed.push(stationIndex);
     save(keys.completed, JSON.stringify(completed));

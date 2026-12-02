@@ -135,6 +135,44 @@
         <p class="answer-feedback" id="willigisFeedback" aria-live="polite"></p>
       </form>
     </section>
+    <section class="last-riddle" id="lastRiddle" hidden aria-label="Das letzte Rätsel am Markt">
+      <p class="last-riddle-context">Vier Gläser, vier Geräusche und eine entscheidende Frage: Wer hat am meisten eingeschenkt? Doch verlasst euch nicht nur auf eure Ohren. Manchmal braucht es mehrere Perspektiven, um das Ganze zu verstehen.</p>
+      <section class="participant-riddle" id="nikolaiInstructions" hidden aria-label="Rätselbeschreibung für Nikolai">
+        <h3>Rätselbeschreibung</h3>
+        <p>Vier Gläser werden befüllt. Jeder Ton erzählt seine eigene Geschichte – doch keiner kennt das vollständige Bild.</p>
+        <p>Nur wenn ihr eure Beobachtungen zusammenlegt, könnt ihr herausfinden, welches Glas am meisten und welches am wenigsten gefüllt wurde.</p>
+        <p>Bringt die vier Gläser in die richtige Reihenfolge: <strong>von der größten zur kleinsten Füllmenge.</strong></p>
+        <p>Gebt anschließend den entsprechenden Code ein.</p>
+      </section>
+      <div class="audio-clue-list" id="audioClues"></div>
+      <form class="answer-form last-code-form" id="lastCodeForm">
+        <label for="lastCodeInput">Welcher Code ergibt sich aus der Reihenfolge?</label>
+        <div class="answer-row">
+          <input id="lastCodeInput" name="last-code" type="text" autocomplete="off" required placeholder="Code eingeben">
+          <button class="button button-primary" type="submit">Prüfen <span aria-hidden="true">→</span></button>
+        </div>
+        <p class="answer-feedback" id="lastCodeFeedback" aria-live="polite"></p>
+      </form>
+      <section class="mini-riddle" id="miniRiddle" hidden aria-labelledby="miniRiddleTitle">
+        <h3 id="miniRiddleTitle">Ein letztes Rätsel wartet auf euch:</h3>
+        <p>Was ist ein anderes Wort für ein gefrorenes Loch?</p>
+        <p><em>Der Kompass kann euch helfen.</em></p>
+        <form class="answer-form" id="iceForm">
+          <label for="iceInput">Lösungswort</label>
+          <div class="answer-row">
+            <input id="iceInput" name="ice-answer" type="text" autocomplete="off" required placeholder="Lösungswort eingeben">
+            <button class="button button-primary" type="submit">Prüfen <span aria-hidden="true">→</span></button>
+          </div>
+          <p class="answer-feedback" id="iceFeedback" aria-live="polite"></p>
+        </form>
+      </section>
+      <section class="puzzle-story puzzle-after last-outro" id="lastOutro" hidden aria-label="Abschluss der Schnitzeljagd">
+        <span class="story-label">DAS FINALE</span>
+        <p>Ihr habt alle Hinweise entschlüsselt, eure Köpfe zusammengesteckt und die letzte Prüfung bestanden.</p>
+        <p>Der Weg führt euch nun zu eurem letzten Ziel. Dort wartet nicht nur ein kühles Getränk, sondern möglicherweise auch eine Überraschung. Vielleicht ist eure Reise ja noch nicht ganz vorbei – und jemand hat bereits von eurer Ankunft erfahren.</p>
+        <p>Folgt dem Ruf des Eisgrubs. Wer weiß, was euch dort erwartet.</p>
+      </section>
+    </section>
     <section class="sliding-puzzle" id="slidingPuzzle" hidden aria-label="Bilder-Schiebepuzzle">
       <div class="puzzle-instructions"><strong>Setzt das Bild zusammen.</strong><span>Tippt auf ein Feld direkt neben der Lücke, um es hineinzuschieben.</span></div>
       <div class="puzzle-meta"><span id="moveCount">0 Züge</span><button class="shuffle-button" id="shuffleButton" type="button">Neu mischen</button></div>
