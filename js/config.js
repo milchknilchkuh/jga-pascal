@@ -1,6 +1,6 @@
 // Event content lives here so names and station text are easy to customize.
 window.JGA_CONFIG = {
-  participants: ["Pascal", "Bene", "Johannes", "Manuel", "Nikolai", "Tobias"],
+  participants: ["Intro", "Pascal", "Bene", "Johannes", "Manuel", "Nikolai", "Tobias"],
   participantLetters: {
     Pascal: "CK",
     Bene: "UL",

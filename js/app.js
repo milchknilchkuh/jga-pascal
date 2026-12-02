@@ -1,5 +1,5 @@
 (() => {
-  const gridSize = 7;
+  const gridSize = 6;
   const tileCount = gridSize * gridSize;
   const config = window.JGA_CONFIG;
   const keys = { participant: "jga-participant", completed: "jga-completed" };
@@ -42,11 +42,12 @@
   function renderStations() {
     stationList.innerHTML = "";
     const participant = readParticipant();
-    const firstAvailableIndex = participant === "Pascal" ? 0 : 1;
-    const nextIndex = config.stations.findIndex((_, stationIndex) => stationIndex >= firstAvailableIndex && !completed.includes(stationIndex));
+    const firstAvailableIndex = participant === "Intro" ? 0 : 1;
+    const lastAvailableIndex = participant === "Intro" ? 0 : config.stations.length - 1;
+    const nextIndex = config.stations.findIndex((_, stationIndex) => stationIndex >= firstAvailableIndex && stationIndex <= lastAvailableIndex && !completed.includes(stationIndex));
     const visibleIndexes = config.stations
       .map((_, index) => index)
-      .filter((index) => index >= firstAvailableIndex && (completed.includes(index) || index === nextIndex));
+      .filter((index) => index >= firstAvailableIndex && index <= lastAvailableIndex && (completed.includes(index) || index === nextIndex));
 
     visibleIndexes.forEach((index) => {
       const station = config.stations[index];
