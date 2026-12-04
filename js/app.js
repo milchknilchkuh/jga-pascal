@@ -86,6 +86,8 @@
     label.textContent = "Dein Tonhinweis";
     const audio = document.createElement("audio");
     audio.preload = "none";
+    audio.volume = 1;
+    audio.muted = false;
     const source = document.createElement("source");
     source.src = audioPath;
     source.type = "audio/wav";
@@ -100,6 +102,7 @@
         if (audio.ended) audio.currentTime = 0;
         audio.play().catch(() => {
           playButton.textContent = "Erneut versuchen";
+          playButton.setAttribute("aria-label", `Tonhinweis von ${participant} erneut versuchen`);
         });
       } else {
         audio.pause();
@@ -110,14 +113,29 @@
       playButton.setAttribute("aria-label", `Tonhinweis von ${participant} pausieren`);
     });
     audio.addEventListener("pause", () => {
-      playButton.textContent = "Weiter abspielen";
-      playButton.setAttribute("aria-label", `Tonhinweis von ${participant} weiter abspielen`);
+      const label = audio.currentTime === 0 ? "Abspielen" : "Weiter abspielen";
+      playButton.textContent = label;
+      playButton.setAttribute("aria-label", `Tonhinweis von ${participant} ${label.toLocaleLowerCase("de-DE")}`);
     });
     audio.addEventListener("ended", () => {
       playButton.textContent = "Erneut abspielen";
       playButton.setAttribute("aria-label", `Tonhinweis von ${participant} erneut abspielen`);
     });
-    clue.append(label, playButton, audio);
+    const stopButton = document.createElement("button");
+    stopButton.className = "audio-stop-button";
+    stopButton.type = "button";
+    stopButton.textContent = "Stopp";
+    stopButton.setAttribute("aria-label", `Tonhinweis von ${participant} stoppen und zurückspulen`);
+    stopButton.addEventListener("click", () => {
+      audio.pause();
+      try { audio.currentTime = 0; } catch { /* The media may not have loaded yet. */ }
+      playButton.textContent = "Abspielen";
+      playButton.setAttribute("aria-label", `Tonhinweis von ${participant} abspielen`);
+    });
+    const controls = document.createElement("div");
+    controls.className = "audio-controls";
+    controls.append(playButton, stopButton);
+    clue.append(label, controls, audio);
     container.append(clue);
   }
 
@@ -125,6 +143,11 @@
     if (!config.participants.includes(name)) return;
     save(keys.participant, name);
     document.querySelector("#greetingName").textContent = name;
+    const isIntro = name === "Intro";
+    document.querySelector("#standardDashboardTitle").hidden = isIntro;
+    document.querySelector("#introDashboardTitle").hidden = !isIntro;
+    document.querySelector("#standardDashboardCopy").hidden = isIntro;
+    document.querySelector("#introDashboardCopy").hidden = !isIntro;
     document.querySelector("#identityName").textContent = name;
     document.querySelector("#identityAvatar").textContent = name.slice(0, 1).toUpperCase();
     welcomeView.hidden = true;
@@ -315,6 +338,9 @@
   });
   document.querySelector("#closeDialog").addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
+  dialog.addEventListener("close", () => {
+    document.querySelectorAll("#audioClues audio").forEach((audio) => audio.pause());
+  });
   document.querySelector("#shuffleButton").addEventListener("click", shufflePuzzle);
   document.querySelector("#answerForm").addEventListener("submit", (event) => {
     event.preventDefault();
